@@ -4,7 +4,11 @@ from scipy.io import wavfile
 from scipy import signal
 import matplotlib.pyplot as plt
 
-from formant_synthesis import formants, fs, gen_sawtooth, gen_whitenoise, save_signal
+from formant_synthesis import formants, fs, gen_sawtooth, gen_whitenoise
+
+def save_signal(sig, fp):
+    data = np.int16(sig * 32767)
+    wavfile.write(fp, fs, data)
 
 def plosives(sig):
     dt = 1 # sampling interval is one -> time unit is sample number
@@ -24,12 +28,11 @@ def approximants_taps(sig):
     pass
 
 if __name__ == "__main__":
-    # t = np.linspace(0, 1, fs)
+    t = np.linspace(0, 1, fs)
 
-    t, y = plosives(None)
-    print(t, y)
+    y = gen_whitenoise(t)
 
-    save_signal(np.squeeze(y), "plosives.wav")
+    save_signal(y, "plosives.wav")
 
-    plt.plot(t, np.squeeze(y))
+    plt.plot(y)
     plt.show()

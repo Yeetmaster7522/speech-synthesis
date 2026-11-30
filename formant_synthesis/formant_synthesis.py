@@ -34,7 +34,7 @@ def gen_square(f, t=np.linspace(0, 1, fs)):
 def gen_triangle(f, t=np.linspace(0, 1, fs)):
     return signal.sawtooth(2 * np.pi * f * t, 0.5)
 
-def gen_whitenoise(t=np.linspace(0, 1, fs)):
+def gen_whitenoise():
     return np.random.uniform(-1, 1, fs)
 
 
@@ -62,24 +62,22 @@ def synth_vowel(x, vowel):
     # combine individual formants
     return np.sum(outputs, axis=0)
 
+def synth_consonant(x, consonant):
+    low, high = formants[consonant]
+    
+    return butter_bandpass(x, 5, low, high)
+
 def save_signal(sig, fp):
     data = np.int16(sig * 32767)
     wavfile.write(fp, fs, data)
 
 if __name__ == "__main__":
     t = np.linspace(0, 1, fs)
-    sig = gen_sawtooth(210, t)
-    # sig = gen_square(210, t)
-    
-    # sig = gen_sine(50, t)
-    # for i in range(100, 3400, 50):
-    #     sig += gen_sine(i, t)
+    # sig = gen_sawtooth(210, t)
+    sig = gen_whitenoise()
 
-    # sig = gen_triangle(50, t)
-    # for i in range(100, 3400, 50):
-    #     sig += gen_triangle(i, t)
-
-    filtered_sig = synth_vowel(sig, "a")
+    # filtered_sig = synth_vowel(sig, "s")
+    filtered_sig = synth_consonant(sig, "s")
     
     save_signal(sig, "source_sig.wav")
     save_signal(filtered_sig, "filtered_sig.wav")
