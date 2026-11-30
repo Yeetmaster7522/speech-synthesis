@@ -34,19 +34,8 @@ def gen_square(f, t=np.linspace(0, 1, fs)):
 def gen_triangle(f, t=np.linspace(0, 1, fs)):
     return signal.sawtooth(2 * np.pi * f * t, 0.5)
 
-"""
-NOTE
-Generate some functions for:
-    chirp
-        https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.chirp.html#scipy.signal.chirp
-    gauss pulse
-        https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.gausspulse.html#scipy.signal.gausspulse
-    sweep poly
-        https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.sweep_poly.html#scipy.signal.sweep_poly
-    unit impulse
-        https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.unit_impulse.html#scipy.signal.unit_impulse
-"""
-
+def gen_whitenoise(t=np.linspace(0, 1, fs)):
+    return np.random.uniform(-1, 1, fs)
 
 
 def butter_bandpass(sig, order, low, high):
