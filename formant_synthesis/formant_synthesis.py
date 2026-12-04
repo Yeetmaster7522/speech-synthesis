@@ -23,52 +23,85 @@ with open("formant_synthesis/phenomes_config.json", "r") as f:
 fs = 16000
 
 def gen_sawtooth(f, t=1):
+    """
+    Generates a sawtooth wave
+    """
+    
     n = int(fs * t)
     time = np.arange(n) / fs
 
     return signal.sawtooth(2 * np.pi * f * time)
 
 def gen_sine(f, t=1):
+    """
+    Generates a sine wave
+    """
+    
     n = int(fs * t)
     time = np.arange(n) / fs
 
     return np.sin(2 * np.pi * f * time)
 
 def gen_square(f, t=1):
+    """
+    Generates a square wave
+    """
+    
     n = int(fs * t)
     time = np.arange(n) / fs
 
     return signal.square(2 * np.pi * f * time)
 
 def gen_triangle(f, t=1):
+    """
+    Generates a triangle wave
+    """
+
     n = int(fs * t)
     time = np.arange(n) / fs
 
     return signal.sawtooth(2 * np.pi * f * time, 0.5)
 
-def gen_whitenoise():
-    return np.random.uniform(-1, 1, fs)
-
-def gen_noise_burst(duration=0.04):
+def gen_noise(duration=0.04):
+    """
+    Generates white noise
+    """
+    
     n = int(fs * duration)
     burst = np.random.uniform(-1, 1, n)
 
     return burst
 
 def decay_envelope(noise, decay=6):
+    """
+    Shapes given noise to decay
+    """
+    
     t = np.linspace(0, 1, len(noise))
     envelope = np.exp(-decay * t)
     return noise * envelope
 
 def adsr_envelope(noise, attack, decay, sustain, release):
+    """
+    Shapes given noise with ADSR envelope
+    """
+
     return noise
 
 
 def butter_bandpass(sig, order, low, high):
+    """
+    Applies a butter bandpass filter on given signal. Filters out unwanted frequency and amplifies wanted frequency
+    """
+    
     sos = signal.butter(order, [low, high], btype="bandpass", fs=fs, output="sos")
     return signal.sosfilt(sos, sig)
 
 def synth_vowel(x, vowel):
+    """
+    Synthesises vowel from given noise
+    """
+    
     outputs = []
 
     # filter for each vowel formant
@@ -89,16 +122,25 @@ def synth_vowel(x, vowel):
     return np.sum(outputs, axis=0)
 
 def synth_consonant(x, consonant, order=5):
+    """
+    Synthesises consonant from given noise
+    """
+    
     low, high = formants[consonant]
     
     return butter_bandpass(x, order, low, high)
 
 def save_signal(sig, fp):
+    """
+    Saves signal to wavfile
+    """
+    
     data = np.int16(sig * 32767)
     wavfile.write(fp, fs, data)
 
 if __name__ == "__main__":
-    duration = 0.1
+    # Config
+    duration = 1.0
     frequency = 210
     
     saw_vol = 1.0
@@ -109,27 +151,31 @@ if __name__ == "__main__":
     
     letter = "k"
 
-    t = np.arange(int(fs * duration)) / fs
-
+    # Generate sawtooth and apply shaping
     saw = gen_sawtooth(frequency, duration)
     saw = decay_envelope(saw, saw_decay)
-    
-    noise = gen_noise_burst(duration)
+
+    # Generate white noise and apply shaping
+    noise = gen_noise(duration)
     noise = decay_envelope(noise, noise_decay)
 
+    # Combine sawtooth and white noise and normalise it
     sig = saw * saw_vol + noise * noise_vol
     sig = sig / np.max(np.abs(sig))
 
-    # filtered_sig = synth_vowel(sig, letter)
-    filtered_sig = synth_consonant(sig, letter)
-    
+    # Apply filters differently for vowels and consonants
+    if letter in "aieuo":
+        filtered_sig = synth_vowel(sig, letter)
+    else:
+        filtered_sig = synth_consonant(sig, letter)
+
+    # Save combined source signal and filtered signal
     save_signal(sig, "source_sig.wav")
     save_signal(filtered_sig, "filtered_sig.wav")
 
+    # Graph combined source signal and filtered signal
     fig, axs = plt.subplots(2)
     fig.suptitle("Source signal and filtered signal")
-    # axs[0].plot(t, sig)
-    # axs[1].plot(t, filtered_sig)
     axs[0].plot(np.arange(len(sig)) / fs, sig)
     axs[1].plot(np.arange(len(filtered_sig)) / fs, filtered_sig)
     plt.show()
