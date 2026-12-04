@@ -55,10 +55,13 @@ def gen_noise_burst(duration=0.04):
 
     return burst
 
-def plosive_envelope(noise, decay=6):
+def decay_envelope(noise, decay=6):
     t = np.linspace(0, 1, len(noise))
     envelope = np.exp(-decay * t)
     return noise * envelope
+
+def adsr_envelope(noise, attack, decay, sustain, release):
+    return noise
 
 
 def butter_bandpass(sig, order, low, high):
@@ -109,10 +112,10 @@ if __name__ == "__main__":
     t = np.arange(int(fs * duration)) / fs
 
     saw = gen_sawtooth(frequency, duration)
-    saw = plosive_envelope(saw, saw_decay)
+    saw = decay_envelope(saw, saw_decay)
     
     noise = gen_noise_burst(duration)
-    noise = plosive_envelope(noise, noise_decay)
+    noise = decay_envelope(noise, noise_decay)
 
     sig = saw * saw_vol + noise * noise_vol
     sig = sig / np.max(np.abs(sig))
