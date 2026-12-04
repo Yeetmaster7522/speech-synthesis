@@ -16,23 +16,35 @@ from scipy import signal
 import matplotlib.pyplot as plt
 
 # load formants.json
-with open("formant_synthesis/formants.json", "r") as f:
+with open("formant_synthesis/phenomes_config.json", "r") as f:
     formants = json.load(f)
 
 # samples per second
 fs = 16000
 
 def gen_sawtooth(f, t=1):
-    return signal.sawtooth(2 * np.pi * f * np.linspace(0, t, fs))
+    n = int(fs * t)
+    time = np.arange(n) / fs
+
+    return signal.sawtooth(2 * np.pi * f * time)
 
 def gen_sine(f, t=1):
-    return np.sin(2 * np.pi * f * np.linspace(0, t, fs))
+    n = int(fs * t)
+    time = np.arange(n) / fs
+
+    return np.sin(2 * np.pi * f * time)
 
 def gen_square(f, t=1):
-    return signal.square(2 * np.pi * f * np.linspace(0, t, fs))
+    n = int(fs * t)
+    time = np.arange(n) / fs
+
+    return signal.square(2 * np.pi * f * time)
 
 def gen_triangle(f, t=1):
-    return signal.sawtooth(2 * np.pi * f * np.linspace(0, t, fs), 0.5)
+    n = int(fs * t)
+    time = np.arange(n) / fs
+
+    return signal.sawtooth(2 * np.pi * f * time, 0.5)
 
 def gen_whitenoise():
     return np.random.uniform(-1, 1, fs)
@@ -85,20 +97,28 @@ def save_signal(sig, fp):
 if __name__ == "__main__":
     duration = 0.1
     frequency = 210
-    vol_ratio = 0.5
-
-    t = np.linspace(0, duration, fs)
-
-    sig = gen_sawtooth(frequency, duration)
     
-    noise = gen_noise_burst()
-    noise = plosive_envelope(noise)
+    saw_vol = 1.0
+    noise_vol = 1.0
 
-    sig = sig * vol_ratio + noise * (1-vol_ratio)
-    sig = sig / np.max(np.abs*(sig))
+    saw_decay = 6
+    noise_decay = 6
+    
+    letter = "k"
 
-    # filtered_sig = synth_vowel(sig, "a")
-    filtered_sig = synth_consonant(sig, "p")
+    t = np.arange(int(fs * duration)) / fs
+
+    saw = gen_sawtooth(frequency, duration)
+    saw = plosive_envelope(saw, saw_decay)
+    
+    noise = gen_noise_burst(duration)
+    noise = plosive_envelope(noise, noise_decay)
+
+    sig = saw * saw_vol + noise * noise_vol
+    sig = sig / np.max(np.abs(sig))
+
+    # filtered_sig = synth_vowel(sig, letter)
+    filtered_sig = synth_consonant(sig, letter)
     
     save_signal(sig, "source_sig.wav")
     save_signal(filtered_sig, "filtered_sig.wav")
