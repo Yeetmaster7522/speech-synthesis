@@ -20,7 +20,7 @@ with open("formant_synthesis/phenomes_config.json", "r") as f:
     formants = json.load(f)
 
 # samples per second
-fs = 16000
+fs = 44100
 
 def gen_sawtooth(f, t=1):
     """
@@ -193,28 +193,29 @@ def place_transient(transient, duration, start_time):
 
 if __name__ == "__main__":
     # Config
+    letter = "a"
+
     duration = 1.0
-    transient_duration = 0.01
-    fundamental = 210
+    fundamental = 261.63 # C4
     bandpass_order = 5
+
+    transient_duration = 0.01
+    transient_start = 0.01
     
     saw_vol = 1.0
-    noise_vol = 0.0
-    sawt_vol = 0.0
-    noiset_vol = 0.0
+    noise_vol = 1.0
+    sawt_vol = 1.0
+    noiset_vol = 1.0
 
-    # saw_decay = 0
-    # noise_decay = 0
+    # ASDR envelope config
     a = -3
-    s = 0.4
+    s = 1
     r = -5
 
     a_t = 0.01
     d_t = 0.2
     s_t = 0.5
     r_t = 0.29
-    
-    letter = "a"
 
     # Generate sawtooth and apply shaping
     saw = gen_sawtooth(fundamental, duration)
@@ -230,8 +231,8 @@ if __name__ == "__main__":
     saw_transient = gen_sawtooth(fundamental, transient_duration)
     noise_transient = gen_noise(transient_duration)
 
-    saw_transient = place_transient(saw_transient, duration, 0.1)
-    noise_transient = place_transient(noise_transient, duration, 0.1)
+    saw_transient = place_transient(saw_transient, duration, transient_start)
+    noise_transient = place_transient(noise_transient, duration, transient_start)
 
     # Combine sawtooth, white noise, and transients and normalise it
     sig = saw * saw_vol + noise * noise_vol + saw_transient * sawt_vol + noise_transient * noiset_vol
