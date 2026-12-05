@@ -72,15 +72,6 @@ def gen_noise(duration=1):
 
     return burst
 
-def decay_envelope(noise, decay=6):
-    """
-    Shapes given noise to decay
-    """
-    
-    t = np.linspace(0, 1, len(noise))
-    envelope = np.exp(-decay * t)
-    return noise * envelope
-
 def adsr_envelope(noise, a, s, r, a_time, d_time, s_time, r_time):
     """
     Shapes given noise with ADSR envelope
