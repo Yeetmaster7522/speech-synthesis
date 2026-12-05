@@ -62,7 +62,7 @@ def gen_triangle(f, t=1):
 
     return signal.sawtooth(2 * np.pi * f * time, 0.5)
 
-def gen_noise(duration=0.04):
+def gen_noise(duration=1):
     """
     Generates white noise
     """
@@ -141,18 +141,19 @@ def save_signal(sig, fp):
 if __name__ == "__main__":
     # Config
     duration = 1.0
-    frequency = 210
+    fundamental = 210
+    bandpass_order = 5
     
     saw_vol = 1.0
-    noise_vol = 1.0
+    noise_vol = 0.0
 
-    saw_decay = 6
-    noise_decay = 6
+    saw_decay = 0
+    noise_decay = 0
     
-    letter = "k"
+    letter = "a"
 
     # Generate sawtooth and apply shaping
-    saw = gen_sawtooth(frequency, duration)
+    saw = gen_sawtooth(fundamental, duration)
     saw = decay_envelope(saw, saw_decay)
 
     # Generate white noise and apply shaping
@@ -167,7 +168,7 @@ if __name__ == "__main__":
     if letter in "aieuo":
         filtered_sig = synth_vowel(sig, letter)
     else:
-        filtered_sig = synth_consonant(sig, letter)
+        filtered_sig = synth_consonant(sig, letter, bandpass_order)
 
     # Save combined source signal and filtered signal
     save_signal(sig, "source_sig.wav")
