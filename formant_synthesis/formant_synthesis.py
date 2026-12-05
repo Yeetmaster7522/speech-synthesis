@@ -185,14 +185,32 @@ def save_signal(sig, fp):
     data = np.int16(sig * 32767)
     wavfile.write(fp, fs, data)
 
+def place_transient(transient, duration, start_time):
+    total_samples = int(duration * fs)
+    start_sample = int(start_time * fs)
+
+    output = np.zeros(total_samples)
+
+    end_sample = min(
+        start_sample + len(transient),
+        total_samples
+    )
+
+    output[start_sample:end_sample] = transient[:end_sample - start_sample]
+
+    return output
+
 if __name__ == "__main__":
     # Config
     duration = 1.0
+    transient_duration = 0.01
     fundamental = 210
     bandpass_order = 5
     
     saw_vol = 1.0
     noise_vol = 0.0
+    sawt_vol = 0.0
+    noiset_vol = 0.0
 
     # saw_decay = 0
     # noise_decay = 0
@@ -217,8 +235,15 @@ if __name__ == "__main__":
     # noise = decay_envelope(noise, noise_decay)
     noise = adsr_envelope(noise, a, s, r, a_t, d_t, s_t, r_t)
 
-    # Combine sawtooth and white noise and normalise it
-    sig = saw * saw_vol + noise * noise_vol
+    # Generate transients using either sawtooth or white noise
+    saw_transient = gen_sawtooth(fundamental, transient_duration)
+    noise_transient = gen_noise(transient_duration)
+
+    saw_transient = place_transient(saw_transient, duration, 0.1)
+    noise_transient = place_transient(noise_transient, duration, 0.1)
+
+    # Combine sawtooth, white noise, and transients and normalise it
+    sig = saw * saw_vol + noise * noise_vol + saw_transient * sawt_vol + noise_transient * noiset_vol
     sig = sig / np.max(np.abs(sig))
 
     # Apply filters differently for vowels and consonants
