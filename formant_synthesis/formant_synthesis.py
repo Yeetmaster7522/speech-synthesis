@@ -81,12 +81,59 @@ def decay_envelope(noise, decay=6):
     envelope = np.exp(-decay * t)
     return noise * envelope
 
-def adsr_envelope(noise, attack, decay, sustain, release):
+def adsr_envelope(noise, a, s, r, a_time, d_time, s_time, r_time):
     """
     Shapes given noise with ADSR envelope
-    """
 
-    return noise
+    a: attack modifier
+    s: sustain level
+    r: release modifier
+
+    -inf < a < inf
+    0 < s < 1
+    -inf < r < inf
+
+    attack, sustain, release != 0
+
+    Desmos equations
+        attack: y=\frac{1-e^{ax}}{1-e^{a}}\left\{0\le x\le1\right\}
+        decay: y=e^{\ln\left(s\right)x}\left\{0\le x\le1\right\}
+        sustain: y=s\left\{0\le x\le1\right\}
+        release: y=s\left(\frac{e^{rx}-e^{r}}{1-e^{r}}\right)\left\{0\le x\le1\right\}
+    """
+    if a_time + d_time + s_time + r_time > 1:
+        raise ValueError("The sum of a_time, d_time, s_time, and r_time cannot be greater than the length of the noise.")
+
+    attack_samples = int(a_time * fs)
+    decay_samples = int(d_time * fs)
+    sustain_samples = int(s_time * fs)
+    release_samples = int(r_time * fs)
+
+    attack_t = np.linspace(0, 1, attack_samples)
+    decay_t = np.linspace(0, 1, decay_samples)
+    sustain_t = np.linspace(0, 1, sustain_samples)
+    release_t = np.linspace(0, 1, release_samples)
+    
+    # Attack
+    attack_stage = (1 - np.exp(a * attack_t)) / (1 - np.exp(a))
+
+    # Decay
+    decay_stage = np.exp(np.log(s) * decay_t)
+    
+    # Sustain
+    sustain_stage = s * np.ones(len(sustain_t))
+    
+    # Release
+    release_stage = s * ( (np.exp(r * release_t) - np.exp(r)) / (1 - np.exp(r)) )
+
+    envelope = np.concat([
+        attack_stage,
+        decay_stage,
+        sustain_stage,
+        release_stage
+    ])
+
+    return noise * envelope
 
 
 def butter_bandpass(sig, order, low, high):
@@ -147,18 +194,28 @@ if __name__ == "__main__":
     saw_vol = 1.0
     noise_vol = 0.0
 
-    saw_decay = 0
-    noise_decay = 0
+    # saw_decay = 0
+    # noise_decay = 0
+    a = -3
+    s = 0.4
+    r = -5
+
+    a_t = 0.01
+    d_t = 0.2
+    s_t = 0.5
+    r_t = 0.29
     
     letter = "a"
 
     # Generate sawtooth and apply shaping
     saw = gen_sawtooth(fundamental, duration)
-    saw = decay_envelope(saw, saw_decay)
+    # saw = decay_envelope(saw, saw_decay)
+    saw = adsr_envelope(saw, a, s, r, a_t, d_t, s_t, r_t)
 
     # Generate white noise and apply shaping
     noise = gen_noise(duration)
-    noise = decay_envelope(noise, noise_decay)
+    # noise = decay_envelope(noise, noise_decay)
+    noise = adsr_envelope(noise, a, s, r, a_t, d_t, s_t, r_t)
 
     # Combine sawtooth and white noise and normalise it
     sig = saw * saw_vol + noise * noise_vol
