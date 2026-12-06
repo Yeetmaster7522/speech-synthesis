@@ -135,16 +135,21 @@ def butter_bandpass(sig, order, low, high):
     sos = signal.butter(order, [low, high], btype="bandpass", fs=fs, output="sos")
     return signal.sosfilt(sos, sig)
 
-def synth_vowel(x, vowel):
+def synth_sound(noise, sound, order):
     """
-    Synthesises vowel from given noise
+    Applies iirpeak and bandpass filters onto given noise to produce consonants and vowels
     """
-    
-    outputs = []
+
+    wave = noise
+
+    for low, high in formants[sound]["bandpass"]:
+        wave = butter_bandpass(noise, order, low, high)
+
+    iir_outputs = []
 
     # filter for each vowel formant
     # bandwidth determines how wide the formant is
-    for freq, bandwidth in formants[vowel]:
+    for freq, bandwidth in formants[sound]["iirpeak"]:
         # get Q
         Q = freq / bandwidth
 
@@ -153,20 +158,11 @@ def synth_vowel(x, vowel):
         b, a = signal.iirpeak(freq, Q, fs=fs)
         
         # apply filter
-        y = signal.lfilter(b, a, x)
-        outputs.append(y)
+        y = signal.lfilter(b, a, wave)
+        iir_outputs.append(y)
 
     # combine individual formants
-    return np.sum(outputs, axis=0)
-
-def synth_consonant(x, consonant, order=5):
-    """
-    Synthesises consonant from given noise
-    """
-    
-    low, high = formants[consonant]
-    
-    return butter_bandpass(x, order, low, high)
+    return np.sum(iir_outputs, axis=0) if len(iir_outputs) > 0 else wave
 
 def save_signal(sig, fp):
     """
@@ -193,7 +189,7 @@ def place_transient(transient, duration, start_time):
 
 if __name__ == "__main__":
     # Config
-    letter = "a"
+    sound = "a"
 
     duration = 1.0
     fundamental = 261.63 # C4
@@ -239,10 +235,7 @@ if __name__ == "__main__":
     sig = sig / np.max(np.abs(sig))
 
     # Apply filters differently for vowels and consonants
-    if letter in "aieuo":
-        filtered_sig = synth_vowel(sig, letter)
-    else:
-        filtered_sig = synth_consonant(sig, letter, bandpass_order)
+    filtered_sig = synth_sound(sig, sound, bandpass_order)
 
     # Save combined source signal and filtered signal
     save_signal(sig, "source_sig.wav")
