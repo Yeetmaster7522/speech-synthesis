@@ -1,17 +1,25 @@
 """
-Input: phoneme /a/ ->
-specify formants (F1=850Hz, F2=1610) ->
-generate source signal
-    periodic pulse (voiced) <
-    noise (unvoicede) 
-    ->
-apply filters (formants) ->
-synthesised speech
+Source signal
+    |-> saw
+    |-> sine
+    |-> square
+    |-> triangle
+    |-> white noise
+Filters
+    |-> Apply filters on the source signal to make it sound like a vowel or consonant
+    |-> Components
+        |-> iirpeak
+        |-> bandpass
+ADSR envelope
+    |-> Shape amplitude of filtered signal to replicate how sound evolves over time
+Combination
+    |-> Combine multiple source signals to get more nuance
+    |-> Source signals can have different delay values e.g. saw with 0s delay and white noisse with 0.1s delay
 """
 
 import json
 import numpy as np
-from scipy.io import wavfile
+from scipy.io import wavfile as wf
 from scipy import signal
 import matplotlib.pyplot as plt
 
@@ -92,13 +100,17 @@ def adsr_envelope(noise, a, s, r, a_time, d_time, s_time, r_time):
         sustain: y=s\left\{0\le x\le1\right\}
         release: y=s\left(\frac{e^{rx}-e^{r}}{1-e^{r}}\right)\left\{0\le x\le1\right\}
     """
-    if a_time + d_time + s_time + r_time > 1:
-        raise ValueError("The sum of a_time, d_time, s_time, and r_time cannot be greater than the length of the noise.")
 
     attack_samples = int(a_time * fs)
     decay_samples = int(d_time * fs)
     sustain_samples = int(s_time * fs)
     release_samples = int(r_time * fs)
+
+    shape_diff = abs(len(noise) - (attack_samples + decay_samples + sustain_samples + release_samples))
+
+    if 0 < shape_diff and shape_diff < 5:
+        print(f"Shape and noise are different sizes. Adding {shape_diff} sample(s) to the release stage.")
+        release_samples += shape_diff
 
     attack_t = np.linspace(0, 1, attack_samples)
     decay_t = np.linspace(0, 1, decay_samples)
@@ -170,80 +182,126 @@ def save_signal(sig, fp):
     """
     
     data = np.int16(sig * 32767)
-    wavfile.write(fp, fs, data)
+    wf.write(fp, fs, data)
 
-def place_transient(transient, duration, start_time):
+def place_sound(sound, duration, start_time):
     total_samples = int(duration * fs)
     start_sample = int(start_time * fs)
 
     output = np.zeros(total_samples)
 
     end_sample = min(
-        start_sample + len(transient),
+        start_sample + len(sound),
         total_samples
     )
 
-    output[start_sample:end_sample] = transient[:end_sample - start_sample]
+    output[start_sample:end_sample] = sound[:end_sample - start_sample]
 
     return output
 
 if __name__ == "__main__":
     # Config
-    sound = "a"
-
-    duration = 1.0
-    fundamental = 261.63 # C4
-    bandpass_order = 5
-
-    transient_duration = 0.01
-    transient_start = 0.01
-    
-    saw_vol = 1.0
-    noise_vol = 1.0
-    sawt_vol = 1.0
-    noiset_vol = 1.0
-
-    # ASDR envelope config
-    a = -3
-    s = 1
-    r = -5
-
-    a_t = 0.01
-    d_t = 0.2
-    s_t = 0.5
-    r_t = 0.29
+    with open("formant_synthesis/setup.json") as f:
+        config = json.load(f)
 
     # Generate sawtooth and apply shaping
-    saw = gen_sawtooth(fundamental, duration)
-    # saw = decay_envelope(saw, saw_decay)
-    saw = adsr_envelope(saw, a, s, r, a_t, d_t, s_t, r_t)
+    saw = gen_sawtooth(
+        config["fundamental"], 
+        config["saw_duration"]
+    )
+    saw = adsr_envelope(
+        saw, 
+        config["saw_a"], 
+        config["saw_s"], 
+        config["saw_r"],
+        config["saw_a_t"] * config["saw_duration"], 
+        config["saw_d_t"] * config["saw_duration"], 
+        config["saw_s_t"] * config["saw_duration"], 
+        config["saw_r_t"] * config["saw_duration"]
+    )
+    saw = place_sound(
+        saw,
+        config["duration"],
+        config["saw_delay"]
+    )
 
     # Generate white noise and apply shaping
-    noise = gen_noise(duration)
-    # noise = decay_envelope(noise, noise_decay)
-    noise = adsr_envelope(noise, a, s, r, a_t, d_t, s_t, r_t)
+    noise = gen_noise(config["noise_duration"])
+    noise = adsr_envelope(
+        noise, 
+        config["noise_a"], 
+        config["noise_s"], 
+        config["noise_r"], 
+        config["noise_a_t"] * config["noise_duration"], 
+        config["noise_d_t"] * config["noise_duration"], 
+        config["noise_s_t"] * config["noise_duration"], 
+        config["noise_r_t"] * config["noise_duration"]
+    )
+    noise = place_sound(
+        noise,
+        config["duration"],
+        config["noise_delay"]
+    )
 
     # Generate transients using either sawtooth or white noise
-    saw_transient = gen_sawtooth(fundamental, transient_duration)
-    noise_transient = gen_noise(transient_duration)
+    saw_transient = gen_sawtooth(
+        config["fundamental"], 
+        config["transient_duration"]
+    )
+    noise_transient = gen_noise(config["transient_duration"])
 
-    saw_transient = place_transient(saw_transient, duration, transient_start)
-    noise_transient = place_transient(noise_transient, duration, transient_start)
+    # Apply shaping to transients
+    saw_transient = adsr_envelope(
+        saw_transient,
+        config["transient_a"],
+        config["transient_s"],
+        config["transient_r"],
+        config["transient_a_t"] * config["transient_duration"],
+        config["transient_d_t"] * config["transient_duration"],
+        config["transient_s_t"] * config["transient_duration"],
+        config["transient_r_t"] * config["transient_duration"]
+    )
+    noise_transient = adsr_envelope(
+        noise_transient,
+        config["transient_a"],
+        config["transient_s"],
+        config["transient_r"],
+        config["transient_a_t"] * config["transient_duration"],
+        config["transient_d_t"] * config["transient_duration"],
+        config["transient_s_t"] * config["transient_duration"],
+        config["transient_r_t"] * config["transient_duration"]
+    )
+
+    saw_transient = place_sound(
+        saw_transient, 
+        config["duration"], 
+        config["transient_delay"]
+    )
+    noise_transient = place_sound(
+        noise_transient, 
+        config["duration"], 
+        config["transient_delay"]
+    )
 
     # Combine sawtooth, white noise, and transients and normalise it
-    sig = saw * saw_vol + noise * noise_vol + saw_transient * sawt_vol + noise_transient * noiset_vol
+    sig = saw * config["saw_vol"] + noise * config["noise_vol"] + saw_transient * config["sawt_vol"] + noise_transient * config["noiset_vol"]
     sig = sig / np.max(np.abs(sig))
 
-    # Apply filters differently for vowels and consonants
-    filtered_sig = synth_sound(sig, sound, bandpass_order)
+    # Apply filter to produce vowels and consonants
+    filtered_sig = synth_sound(
+        sig, 
+        config["sound"], 
+        config["bandpass_order"]
+    )
 
-    # Save combined source signal and filtered signal
-    save_signal(sig, "source_sig.wav")
+    # Save filtered signal
     save_signal(filtered_sig, "filtered_sig.wav")
+    print("Sound saved.")
 
-    # Graph combined source signal and filtered signal
-    fig, axs = plt.subplots(2)
-    fig.suptitle("Source signal and filtered signal")
-    axs[0].plot(np.arange(len(sig)) / fs, sig)
-    axs[1].plot(np.arange(len(filtered_sig)) / fs, filtered_sig)
-    plt.show()
+    if config["show_graph"]:
+        # Graph combined source signal and filtered signal
+        fig, axs = plt.subplots(2)
+        fig.suptitle("Source signal and filtered signal")
+        axs[0].plot(np.arange(len(sig)) / fs, sig)
+        axs[1].plot(np.arange(len(filtered_sig)) / fs, filtered_sig)
+        plt.show()
