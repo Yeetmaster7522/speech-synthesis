@@ -1,49 +1,49 @@
 {
-    "sound": "a",
+    "sound": "k",
     
     "fundamental": 261.63,
     "bandpass_order": 5,
 
     "duration": 1.0,
-    "saw_duration": 1.0,
-    "noise_duration": 1.0,
-    "transient_duration": 0.1,
+    "saw_duration": 0.0,
+    "noise_duration": 0.0,
+    "transient_duration": 0.2,
 
     "saw_delay": 0.0,
     "noise_delay": 0.0,
-    "transient_delay": 0.01,
+    "transient_delay": 0.1,
 
-    "saw_vol": 1.0,
-    "noise_vol": 1.0,
-    "sawt_vol": 1.0,
+    "saw_vol": 0.0,
+    "noise_vol": 0.0,
+    "sawt_vol": 0.0,
     "noiset_vol": 1.0,
 
-    "saw_a": -10,
-    "saw_s": 0.7,
-    "saw_r": -5,
+    "saw_a": 0.0,
+    "saw_s": 0.0,
+    "saw_r": 0.0,
 
-    "noise_a": -10,
-    "noise_s": 0.7,
-    "noise_r": -5,
+    "noise_a": 0.0,
+    "noise_s": 0.0,
+    "noise_r": 0.0,
 
-    "transient_a": -10,
-    "transient_s": 0.7,
-    "transient_r": -5,
+    "transient_a": 1.2,
+    "transient_s": 1,
+    "transient_r": -6.3,
 
-    "saw_a_t": 0.1,
-    "saw_d_t": 0.1,
-    "saw_s_t": 0.7,
-    "saw_r_t": 0.1,
+    "saw_a_t": 0.0,
+    "saw_d_t": 0.0,
+    "saw_s_t": 0.0,
+    "saw_r_t": 0.0,
 
-    "noise_a_t": 0.1,
-    "noise_d_t": 0.1,
-    "noise_s_t": 0.7,
-    "noise_r_t": 0.1,
+    "noise_a_t": 0.0,
+    "noise_d_t": 0.0,
+    "noise_s_t": 0.0,
+    "noise_r_t": 0.0,
 
-    "transient_a_t": 0.1,
-    "transient_d_t": 0.1,
-    "transient_s_t": 0.7,
-    "transient_r_t": 0.1,
+    "transient_a_t": 0.07,
+    "transient_d_t": 0,
+    "transient_s_t": 0.04,
+    "transient_r_t": 0.89,
 
-    "show_graph": true
+    "show_graph": false
 }

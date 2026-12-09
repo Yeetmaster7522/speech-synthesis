@@ -22,6 +22,12 @@ import numpy as np
 from scipy.io import wavfile as wf
 from scipy import signal
 import matplotlib.pyplot as plt
+
+import sys
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+
 import fundamental as fund
 
 # load formants.json
@@ -40,7 +46,7 @@ def synth_sound(noise, sound, order):
 
     for low, high in formants[sound]["bandpass"]:
         sos = signal.butter(order, [low, high], btype="bandpass", fs=fs, output="sos")
-        wave = signal.sosfilt(sos, sig)
+        wave = signal.sosfilt(sos, source_sig)
 
     iir_outputs = []
 
@@ -175,17 +181,18 @@ if __name__ == "__main__":
     )
 
     # Combine sawtooth, white noise, and transients and normalise it
-    sig = saw * config["saw_vol"] + noise * config["noise_vol"] + saw_transient * config["sawt_vol"] + noise_transient * config["noiset_vol"]
-    sig = sig / np.max(np.abs(sig))
+    source_sig = saw * config["saw_vol"] + noise * config["noise_vol"] + saw_transient * config["sawt_vol"] + noise_transient * config["noiset_vol"]
+    source_sig = source_sig / np.max(np.abs(source_sig))
 
     # Apply filter to produce vowels and consonants
     filtered_sig = synth_sound(
-        sig, 
+        source_sig, 
         config["sound"], 
         config["bandpass_order"]
     )
 
-    # Save filtered signal
+    # Save signals
+    # save_signal(source_sig, "source_sig.wav")
     save_signal(filtered_sig, "filtered_sig.wav")
     print("Sound saved.")
 
@@ -193,6 +200,6 @@ if __name__ == "__main__":
         # Graph combined source signal and filtered signal
         fig, axs = plt.subplots(2)
         fig.suptitle("Source signal and filtered signal")
-        axs[0].plot(np.arange(len(sig)) / fs, sig)
+        axs[0].plot(np.arange(len(source_sig)) / fs, source_sig)
         axs[1].plot(np.arange(len(filtered_sig)) / fs, filtered_sig)
         plt.show()

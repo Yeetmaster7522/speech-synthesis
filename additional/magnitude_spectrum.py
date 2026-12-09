@@ -21,4 +21,4 @@ def main(path):
     plot_spectrum(frequencies, magnitude_spectrum)
 
 if __name__ == "__main__":
-    main("filtered_sig.wav")
+    main("tests/test12.wav")
