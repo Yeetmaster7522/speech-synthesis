@@ -13,8 +13,8 @@ Filters
 ADSR envelope
     |-> Shape amplitude of filtered signal to replicate how sound evolves over time
 Combination
-    |-> Combine multiple source signals to get more nuance
-    |-> Source signals can have different delay values e.g. saw with 0s delay and white noisse with 0.1s delay
+    |-> Combine multiple signals to get more nuance
+    |-> Source signals can have different delay values e.g. saw with 0s delay and white noise with 0.1s delay
 """
 
 import json

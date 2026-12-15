@@ -3,12 +3,9 @@ import numpy as np
 import soundfile as sf
 
 files = [
-    "recordings/b.wav",
-    "recordings/d.wav",
-    "recordings/g.wav",
-    "recordings/k.wav",
-    "recordings/p.wav",
-    "recordings/t.wav",
+    "recordings/Recording.wav",
+    "tests/test12_K.wav"
+    # "filtered_sig.wav"
 ]
 
 signals = [sf.read(f) for f in files]
