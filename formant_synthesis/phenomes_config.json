@@ -62,32 +62,53 @@
     },
 
     "s": {
-        "iirpeak": [],
+        "iirpeak": [
+            [6800, 1000]
+        ],
         "bandpass": []
     },
     "sh": {
-        "iirpeak": [],
+        "iirpeak": [
+            [3200, 1000]
+        ],
         "bandpass": []
     },
     "z": {
-        "iirpeak": [],
+        "iirpeak": [
+            [130, 70],
+            [270, 80],
+            [411, 100]
+        ],
         "bandpass": []
     },
     "j": {
-        "iirpeak": [],
+        "iirpeak": [
+            [450, 80],
+            [1800, 350],
+            [2900, 500],
+            [5900, 300]
+        ],
         "bandpass": []
     },
 
     "t": {
-        "iirpeak": [],
+        "iirpeak": [
+            [1100, 100],
+            [5600, 400]
+        ],
         "bandpass": []
     },
     "ch": {
-        "iirpeak": [],
+        "iirpeak": [
+            [5900, 500],
+            [3200, 520]
+        ],
         "bandpass": []
     },
     "ts": {
-        "iirpeak": [],
+        "iirpeak": [
+            [5900, 500]
+        ],
         "bandpass": []
     },
     "d": {
@@ -101,15 +122,23 @@
     },
 
     "n": {
-        "iirpeak": [],
+        "iirpeak": [
+            [220, 500]
+        ],
         "bandpass": []
     },
     "h": {
-        "iirpeak": [],
+        "iirpeak": [
+            [1300, 200],
+            [3400, 220],
+            [5900, 240]
+        ],
         "bandpass": []
     },
     "f": {
-        "iirpeak": [],
+        "iirpeak": [
+            [1700, 300]
+        ],
         "bandpass": []
     },
 
@@ -123,20 +152,32 @@
         "bandpass": []
     },
     "p": {
-        "iirpeak": [],
+        "iirpeak": [
+            [1200, 100]
+        ],
         "bandpass": []
     },
     "m": {
-        "iirpeak": [],
+        "iirpeak": [
+            [130, 40],
+            [260, 50],
+            [390, 50]
+        ],
         "bandpass": []
     },
 
     "r": {
-        "iirpeak": [],
+        "iirpeak": [
+            [130, 40],
+            [255, 70],
+            [490, 100]
+        ],
         "bandpass": []
     },
     "w": {
-        "iirpeak": [],
+        "iirpeak": [
+            [140, 50]
+        ],
         "bandpass": []
     }
 

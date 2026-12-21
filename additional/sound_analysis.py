@@ -1,12 +1,13 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import soundfile as sf
+import os
 
-files = [
-    "recordings/Recording.wav",
-    "tests/test12_K.wav"
-    # "filtered_sig.wav"
-]
+files = ["recordings/z.wav"]
+
+with os.scandir("tests") as entries:
+    files += [f"tests/{entry.name}" for entry in entries if entry.is_file()]
+print(files)
 
 signals = [sf.read(f) for f in files]
 

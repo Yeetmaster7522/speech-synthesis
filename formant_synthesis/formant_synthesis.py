@@ -96,11 +96,14 @@ if __name__ == "__main__":
         config = json.load(f)
 
     # Generate sawtooth and apply shaping
+    print("Generating sawtooth...")
     saw = fund.gen_sawtooth(
         config["fundamental"], 
         fs,
         config["saw_duration"]
     )
+    
+    print("Shaping sawtooth...")
     saw = fund.adsr_envelope(
         saw, 
         config["saw_a"], 
@@ -112,6 +115,8 @@ if __name__ == "__main__":
         config["saw_r_t"] * config["saw_duration"],
         fs
     )
+
+    print("Placing sawtooth...")
     saw = place_sound(
         saw,
         config["duration"],
@@ -119,7 +124,10 @@ if __name__ == "__main__":
     )
 
     # Generate white noise and apply shaping
+    print("Generating white noise...")
     noise = fund.gen_noise(fs, config["noise_duration"])
+
+    print("Shaping white noise...")
     noise = fund.adsr_envelope(
         noise, 
         config["noise_a"], 
@@ -131,6 +139,8 @@ if __name__ == "__main__":
         config["noise_r_t"] * config["noise_duration"],
         fs
     )
+
+    print("Placing white noise...")
     noise = place_sound(
         noise,
         config["duration"],
@@ -138,14 +148,17 @@ if __name__ == "__main__":
     )
 
     # Generate transients using either sawtooth or white noise
+    print("Generating sawtooth transient...")
     saw_transient = fund.gen_sawtooth(
         config["fundamental"], 
         fs,
         config["transient_duration"]
     )
+    print("Generating white noise transient...")
     noise_transient = fund.gen_noise(fs,config["transient_duration"])
 
     # Apply shaping to transients
+    print("Shaping sawtooth transient...")
     saw_transient = fund.adsr_envelope(
         saw_transient,
         config["transient_a"],
@@ -157,6 +170,7 @@ if __name__ == "__main__":
         config["transient_r_t"] * config["transient_duration"],
         fs
     )
+    print("Shaping white noise transient...")
     noise_transient = fund.adsr_envelope(
         noise_transient,
         config["transient_a"],
@@ -169,11 +183,13 @@ if __name__ == "__main__":
         fs
     )
 
+    print("Placing sawtooth transient...")
     saw_transient = place_sound(
         saw_transient, 
         config["duration"], 
         config["transient_delay"]
     )
+    print("Placing white noise transient...")
     noise_transient = place_sound(
         noise_transient, 
         config["duration"], 
@@ -181,10 +197,13 @@ if __name__ == "__main__":
     )
 
     # Combine sawtooth, white noise, and transients and normalise it
+    print("Combining signals...")
     source_sig = saw * config["saw_vol"] + noise * config["noise_vol"] + saw_transient * config["sawt_vol"] + noise_transient * config["noiset_vol"]
+    print("Normalising output...")
     source_sig = source_sig / np.max(np.abs(source_sig))
 
     # Apply filter to produce vowels and consonants
+    print("Applying filters...")
     filtered_sig = synth_sound(
         source_sig, 
         config["sound"], 
@@ -193,7 +212,7 @@ if __name__ == "__main__":
 
     # Save signals
     # save_signal(source_sig, "source_sig.wav")
-    save_signal(filtered_sig, "filtered_sig.wav")
+    save_signal(filtered_sig, "tests/filtered_sig.wav")
     print("Sound saved.")
 
     if config["show_graph"]:
